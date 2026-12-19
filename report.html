@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>سند — التقرير الأسبوعي</title>
-<link rel="stylesheet" href="assets/style.css?v=3">
+<link rel="stylesheet" href="assets/style.css?v=5">
 </head>
 <body>
 <header class="top">
@@ -54,7 +54,7 @@
   </div>
 </main>
 
-<script src="assets/sanad.js?v=3"></script>
+<script src="assets/sanad.js?v=5"></script>
 <script>
 (function () {
   'use strict';
@@ -109,7 +109,7 @@
     for (var i = 0; i < 4; i++) { th += row(SANAD.t('time.' + i), d.buckets[i], maxB); }
     document.getElementById('timesChart').innerHTML = th;
 
-    var colors = { sarcasm: '#c0392b', insult: '#b26a00', threat: '#8e1b0f', exclusion: '#6a4fa3', joke: '#b7791f', none: '#1c7a4d' };
+    var colors = { sarcasm: '#a4282a', insult: '#a35d00', threat: '#7d1a1c', exclusion: '#4a5b7d', joke: '#b7791f', none: '#3d5a80' };
     var maxH = Math.max.apply(null, Object.keys(d.harms).map(function (h) { return d.harms[h]; }).concat([0]));
     document.getElementById('harmChart').innerHTML = Object.keys(d.harms).map(function (h) {
       return row(SANAD.t('harm.' + h), d.harms[h], maxH, colors[h]);
@@ -151,14 +151,14 @@
       ctx.fillStyle = '#eaeff7';
       ctx.fillRect(bx, yy, trackW, 10);
       var w = max ? Math.max(3, Math.round(value / max * trackW)) : 0;
-      ctx.fillStyle = color || '#1f6f6b';
+      ctx.fillStyle = color || '#1d3557';
       if (rtl) { ctx.fillRect(bx + trackW - w, yy, w, 10); } else { ctx.fillRect(bx, yy, w, 10); }
       text(String(value), rtl ? pad + 30 : W - pad - 30, yy + 12, 15, '#1b2431', '700');
     }
 
-    text(SANAD.t('app.name') + ' — ' + SANAD.t('rep2.title'), X, 64, 30, '#1f6f6b', '700');
+    text(SANAD.t('app.name') + ' — ' + SANAD.t('rep2.title'), X, 64, 30, '#1d3557', '700');
     text(SANAD.t('rep2.range') + ': ' + SANAD.fmtDate(d.from) + ' — ' + SANAD.fmtDate(d.to), X, 96, 16, '#6b7787');
-    ctx.fillStyle = '#1f6f6b'; ctx.fillRect(pad, 116, W - pad * 2, 2);
+    ctx.fillStyle = '#1d3557'; ctx.fillRect(pad, 116, W - pad * 2, 2);
 
     var boxes = [
       [SANAD.t('dash.kpi.scanned'), d.scanned],
@@ -187,7 +187,7 @@
     for (var j = 0; j < 4; j++) { bar(SANAD.t('time.' + j), d.buckets[j], maxB, y); y += 26; }
 
     y += 18; text(SANAD.t('dash.harm'), X, y, 18, '#1b2431', '700'); y += 24;
-    var colors = { sarcasm: '#c0392b', insult: '#b26a00', threat: '#8e1b0f', exclusion: '#6a4fa3', joke: '#b7791f', none: '#1c7a4d' };
+    var colors = { sarcasm: '#a4282a', insult: '#a35d00', threat: '#7d1a1c', exclusion: '#4a5b7d', joke: '#b7791f', none: '#3d5a80' };
     var maxH = Math.max.apply(null, Object.keys(d.harms).map(function (h) { return d.harms[h]; }).concat([0]));
     Object.keys(d.harms).forEach(function (h) { bar(SANAD.t('harm.' + h), d.harms[h], maxH, y, colors[h]); y += 26; });
 

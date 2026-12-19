@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>سند — لوحة المشرف</title>
-<link rel="stylesheet" href="assets/style.css?v=3">
+<link rel="stylesheet" href="assets/style.css?v=5">
 </head>
 <body>
 <header class="top">
@@ -59,7 +59,7 @@
   </section>
 </main>
 
-<script src="assets/sanad.js?v=3"></script>
+<script src="assets/sanad.js?v=5"></script>
 <script>
 (function () {
   'use strict';
@@ -106,7 +106,7 @@
 
     // نوع الأذى
     var harms = ['sarcasm', 'insult', 'threat', 'exclusion', 'joke', 'none'];
-    var colors = { sarcasm: '#c0392b', insult: '#b26a00', threat: '#8e1b0f', exclusion: '#6a4fa3', joke: '#b7791f', none: '#1c7a4d' };
+    var colors = { sarcasm: '#a4282a', insult: '#a35d00', threat: '#7d1a1c', exclusion: '#4a5b7d', joke: '#b7791f', none: '#3d5a80' };
     var hc = {}, maxH = 0;
     harms.forEach(function (h) { hc[h] = 0; });
     ev.forEach(function (e) { if (hc[e.harm] != null) { hc[e.harm]++; if (hc[e.harm] > maxH) maxH = hc[e.harm]; } });
