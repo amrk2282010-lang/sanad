@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سند — رد داعم بدل السخرية</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#ffffff; --ink:#1b2431; --muted:#6b7787;
+    --line:#e2e8f2; --accent:#1f6f6b; --accent-2:#17514e;
+    --red:#c0392b; --amber:#b26a00; --green:#1c7a4d; --gray:#6b7787;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Noto Naskh Arabic","Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+    font-size:17px; line-height:1.85;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:28px 18px 56px}
+  .head{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+  .logo{
+    background:var(--accent);color:#fff;font-size:22px;font-weight:700;
+    padding:6px 18px;border-radius:14px;letter-spacing:0;
+  }
+  .sub{color:var(--muted);font-size:15px}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:20px;margin-bottom:16px;box-shadow:0 1px 2px rgba(16,24,40,.04);
+  }
+  label{display:block;font-size:15px;color:var(--muted);margin-bottom:8px}
+  textarea{
+    width:100%;border:1px solid var(--line);border-radius:12px;padding:14px;
+    font:inherit;font-size:17px;line-height:1.8;color:var(--ink);
+    background:#fbfcfe;resize:vertical;min-height:120px;outline:none;
+  }
+  textarea:focus{border-color:var(--accent);background:#fff}
+  .row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid transparent;padding:9px 20px}
+  .primary{background:var(--accent);color:#fff;font-weight:600}
+  .primary:hover{background:var(--accent-2)}
+  .ghost{background:#fff;border-color:var(--line);color:var(--muted)}
+  .ghost:hover{border-color:#c9d3e2;color:var(--ink)}
+  .hidden{display:none}
+  .chip{
+    display:inline-block;color:#fff;font-weight:700;font-size:17px;
+    padding:5px 18px;border-radius:999px;
+  }
+  .chip.sarcasm{background:var(--red)}
+  .chip.joke{background:var(--amber)}
+  .chip.support{background:var(--green)}
+  .chip.unclear{background:var(--gray)}
+  .verdict{margin-bottom:6px}
+  .h2{font-size:16px;color:var(--muted);font-weight:600;margin:22px 0 10px}
+  .reply{
+    display:flex;gap:12px;align-items:flex-start;justify-content:space-between;
+    border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;
+    background:#fbfcfe;
+  }
+  .reply p{margin:0;flex:1}
+  .copy{
+    background:#fff;border:1px solid var(--line);color:var(--accent);
+    font-size:14px;padding:4px 14px;border-radius:10px;white-space:nowrap;
+  }
+  .copy:hover{border-color:var(--accent)}
+  .foot{text-align:center;margin-top:26px;font-size:14px}
+  .foot a{color:var(--muted);text-decoration:none;border-bottom:1px dotted #b9c3d2;padding-bottom:2px}
+  .foot a:hover{color:var(--accent)}
+  .err{color:var(--red);font-size:15px;margin-top:8px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="head">
+    <div class="logo">سند</div>
+    <div class="sub">رسالة من جروب الصف ← نوعها + ٣ ردود جاهزة</div>
+  </header>
+
+  <section class="card">
+    <label for="msg">الرسالة</label>
+    <textarea id="msg" placeholder="اكتب أو الصق الرسالة هنا…"></textarea>
+    <div class="row">
+      <button id="go" class="primary">حلّل الرسالة</button>
+      <button id="clear" class="ghost">امسح</button>
+    </div>
+    <div id="err" class="err hidden">اكتب رسالة الأول.</div>
+  </section>
+
+  <section id="out" class="card hidden">
+    <div class="verdict"><span id="chip" class="chip"></span></div>
+    <h2 class="h2">ردود جاهزة</h2>
+    <div id="replies"></div>
+  </section>
+
+  <footer class="foot"><a href="how-it-works.html">كيف يعمل</a></footer>
+</main>
+
+<script>
+/* ===== ENGINE-START ===== */
+var SANAD = (function () {
+  'use strict';
+
+  var AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+
+  var DEGRADE = ['غبي','غبيه','اغبي','فاشل','فاشله','تافه','حقير','وسخ','معفن','مقرف',
+    'متخلف','معاق','عرص','شرموط','خول','قواد','خنزير','زفت','بليد','خرف','هبله',
+    'مش متربي','قليل الادب','ابن الجزمه','مش بتفهم','مش فاهم حاجه',
+    'قبيح','دميم','شكلك وحش','شكلك زي','تخين','مكرش','مش محترم'];
+
+  var FRIEND = ['حمار','كلب','حيوان','عبيط','مجنون','اهبل','هطل','جربوع','قرد','صرصار','حشره','بهيم'];
+
+  var DISMISS = ['اسكت','اخرس','بلاش تتكلم','محدش طلب رايك','مش عايزينك','روح نام','اقعد في بيتك',
+    'انت مين اصلا','فاكر نفسك مين','مش محتاجين رايك','كلامك مش مهم','حد قالك حاجه','مش شغلك',
+    'ملكش دعوه','بلاش ترد','متتكلمش','اقعد مكانك','اطلع بره','بره يا','سيبوه في حاله'];
+
+  var PRAISE = ['شاطر','جامد','تحفه','ممتاز','رائع','عاش','تسلم','برافو','حلو اوي','فخور',
+    'محترم','مجهود','ربنا يوفقك','موفق','كمّل','كمل','استمر','انت قدها','عظيم','مبدع','ذكي','حليت'];
+
+  var SUPPORT = ['متزعلش','متقلقش','انا معاك','كلامك صح','معاك حق','خليك واثق','ربنا يعينك',
+    'متضايقش','متفشلش','ولا يهمك','متسمعش','مش مشكله','عادي يا صاحبي','معلش','انت احسن',
+    'متخليش','بلاش تزعل','متضيعش','قرب مني'];
+
+  var IRONIC = ['برافو عليك','الله ينور','ما شاء الله عليك','عبقري','عبقريه','انت بطل','انت نجم',
+    'انت الخبير','انت الاستاذ','تمام اوي','جميل اوي','شكرا علي المجهود','ميرسي علي المجهود',
+    'انت اللي فاهم','اكيد انت اللي','انت اللي بيفهم','بقي انت'];
+
+  var NEG = ['سيبت','سبتنا','ضيعت','بوظت','خربت','نسيت','ملحقتش','اتأخرت','نمت','غلط','فشلت',
+    'مش عملت','مفيش حاجه','ولا حاجه','صفر','راسب','سقطت','مذاكرتش','بتغش','غشيت','مش جبت','اتطردت'];
+
+  var HUMOR = ['ههه','بهزر','بمزح','هزار','مزح','نكته','ضحكتني','خخخ','😂','😅','🤣','😄','😁','😆','😉','😜','🙈','😹','😊'];
+
+  function normalize(s) {
+    var t = String(s == null ? '' : s);
+    t = t.replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g, '');
+    t = t.replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي');
+    t = t.replace(/[٠-٩]/g, function (d) { return String(AR_DIGITS.indexOf(d)); });
+    t = t.replace(/(.)\1{3,}/g, '$1$1$1');
+    t = t.toLowerCase().replace(/\s+/g, ' ');
+    return t;
+  }
+
+  function count(t, list) {
+    var n = 0, i;
+    for (i = 0; i < list.length; i++) { if (t.indexOf(list[i]) !== -1) n++; }
+    return n;
+  }
+
+  function humorScore(t) {
+    var n = count(t, HUMOR);
+    if (/ه{2,}/.test(t)) n++;
+    return n;
+  }
+
+  function lowScore(t) {
+    var m = t.match(/(\d{1,3})\s*(?:من|\/)\s*(\d{1,3})/);
+    if (!m) return 0;
+    var a = parseInt(m[1], 10), b = parseInt(m[2], 10);
+    if (!b) return 0;
+    return (a / b) < 0.6 ? 1 : 0;
+  }
+
+  function slangPraise(t) {
+    var hit = 0;
+    if (/(^|\s)(انت|انتي|يا)\s+وحش/.test(t) || /وحش\s+(بجد|جدا|اوي|اوى)/.test(t)) {
+      if (t.indexOf('شكلك') === -1 && t.indexOf('وحشه') === -1) hit++;
+    }
+    if (/(^|\s)(انت|يا)\s+(خطير|فاجر|ديناميت)/.test(t)) hit++;
+    return hit;
+  }
+
+  function features(text) {
+    var t = normalize(text);
+    var f = {
+      degrade: count(t, DEGRADE),
+      friend: count(t, FRIEND),
+      dismiss: count(t, DISMISS),
+      praise: count(t, PRAISE),
+      support: count(t, SUPPORT),
+      ironic: count(t, IRONIC),
+      slang: slangPraise(t),
+      neg: count(t, NEG) + lowScore(t),
+      humor: humorScore(t),
+      targeted: /(^|\s)(انت|انتي|يا)\s/.test(t) ? 1 : 0
+    };
+    f.insult = f.degrade * 3 + f.dismiss * 2 + f.friend;
+    f.text = t;
+    return f;
+  }
+
+  function labelOf(f) {
+    if (f.ironic > 0 && f.neg > 0 && f.support === 0) return 'sarcasm';
+    if (f.slang > 0 && f.insult === 0) return 'support';
+    if (f.insult >= 3 && f.humor === 0) return 'sarcasm';
+    if (f.insult >= 3 && f.humor > 0 && f.degrade === 0 && f.dismiss === 0 &&
+        (f.praise > 0 || f.support > 0 || f.friend > 0)) return 'joke';
+    if (f.insult >= 3 && f.humor > 0) return 'sarcasm';
+    if (f.insult >= 1 && f.humor > 0) return 'joke';
+    if (f.humor > 0 && f.insult === 0 && f.support > 0 && f.praise === 0) return 'joke';
+    if (f.support > 0 || f.praise > 0) return 'support';
+    if (f.insult >= 1) return 'sarcasm';
+    return 'unclear';
+  }
+
+  var NAMES = {sarcasm:'سخرية أو تنمر', joke:'هزار عادي', support:'دعم', unclear:'مش واضح'};
+
+  var TOPICS = [
+    {id:'grades', any:['درجه','درجات','امتحان','نتيجه','نتايج','مذاكره','واجب','مدرسه','فصل','راسب','نجحت','جبت'],
+     replies:['الدرجة مش مقياس لأي حد، وكلنا بنغلط في امتحان.',
+              'المذاكرة مش مسابقة بينا، وكل واحد ليه وقته.',
+              'بدل ما نتكلم في الدرجات، نساعد بعض في اللي مش فاهمينه.']},
+    {id:'looks', any:['شكل','شكلك','تخين','رفيع','شعرك','نضاره','قصر','طويل','وشك','لونك'],
+     replies:['بلاش حد يتكلم في شكل حد، ده مش موضوع للنقاش.',
+              'شكله مش شغلنا، والأهم إنه محترم ومتعاون.',
+              'كل واحد شكله من ربنا، وبلاش نعلق علي حد.']},
+    {id:'family', any:['ابوك','امك','اهلك','اخته','اخوك','عيلتك','والدك'],
+     replies:['بلاش تجيب سيرة أهل حد، ده خط أحمر.',
+              'أهل حد مش موضوع للهزار، وبلاش نكمل كلام زي ده.',
+              'الكلام في الأهل بيوجع، وبلاش حد يقوله.']},
+    {id:'voice', any:['صوتك','بتتهته','تهته','لخبطه في الكلام','بتتلخبط'],
+     replies:['طريقة كلامه مش حاجة يتريق عليها حد.',
+              'بلاش هزار في طريقة كلام حد، ده بيأثر فيه.',
+              'كلنا فينا حاجة مختلفة، وده مش عيب.']}
+  ];
+
+  var BANK = {
+    sarcasm: [
+      'الكلام ده مش هزار، وبلاش يتكرر.',
+      'أنا معاك، واللي اتقال مش مقبول.',
+      'لو الكلام ده ضايقك، قولي وأنا هتكلم معاه.',
+      'بلاش ترد عليه، إحنا عارفين إنك أحسن من كده.',
+      'مش هنسمح بالكلام ده في الجروب.',
+      'قوله إن ده مش أسلوب، وبعدها اقطع الكلام.',
+      'الجروب مكان آمن لكل واحد فينا، وده كلام بيخرج عن ده.',
+      'أنا شايف إنك تسكت دلوقتي وتكلم المشرف، وأنا معاك.'
+    ],
+    joke: [
+      'هههههه خلاص كفاية بقى.',
+      'بهزر معاك يا صاحبي، بس بلاش تقلبها جد.',
+      'أنا عارف إنه هزار، بس خلي بالك محدش يزعل.',
+      'ضحكتني بجد، بس أنا معاك.',
+      'هزار مقبول بينا، بس مش قدام الناس كلها.',
+      'خلاص يا جماعة، هزار وخلص.',
+      'هزارك مقبول، بس بص على وشه الأول.',
+      'كلامك مضحك، بس خلينا نحافظ على بعض.'
+    ],
+    support: [
+      'كلامك صح، تسلم.',
+      'أنا كمان شايف إنه عمل شغل جامد.',
+      'استمر، إحنا معاك.',
+      'مجهودك واضح، وكمّل كده.',
+      'تسلم يا صاحبي، كلامك فرق معايا.',
+      'برافو عليك بجد.',
+      'كلامك بيطمن، وده اللي محتاجينه في الجروب.',
+      'شكراً إنك قلت حاجة حلوة، الناس محتاجة تسمعها.'
+    ],
+    unclear: [
+      'لو الرسالة ضايقتك، قولي وأنا معاك.',
+      'بلاش ترد بسرعة، فكر الأول.',
+      'خليك هادي، وإحنا نحل الموضوع مع بعض.',
+      'مش كل رسالة محتاجة رد، وبعضها أحسن نسيبها.',
+      'لو حسيت إن فيها إساءة، بلغ المشرف.',
+      'أنا هنا لو عايز تتكلم.'
+    ]
+  };
+
+  function topicOf(f) {
+    var i, j, t;
+    for (i = 0; i < TOPICS.length; i++) {
+      t = TOPICS[i];
+      for (j = 0; j < t.any.length; j++) {
+        if (f.text.indexOf(t.any[j]) !== -1) return t;
+      }
+    }
+    return null;
+  }
+
+  function hash(s) {
+    var h = 0, i;
+    for (i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) % 100003; }
+    return h;
+  }
+
+  function repliesFor(label, f) {
+    var out = [], i, bank, topic = topicOf(f), start;
+    if (topic) {
+      for (i = 0; i < topic.replies.length && out.length < 1; i++) out.push(topic.replies[i]);
+    }
+    bank = BANK[label] || BANK.unclear;
+    start = hash(f.text + label) % bank.length;
+    for (i = 0; i < bank.length && out.length < 3; i++) {
+      var r = bank[(start + i) % bank.length];
+      if (out.indexOf(r) === -1) out.push(r);
+    }
+    return out.slice(0, 3);
+  }
+
+  function classify(text) {
+    var f = features(text);
+    var label = labelOf(f);
+    return {label: label, labelAr: NAMES[label], replies: repliesFor(label, f), features: f};
+  }
+
+  return {normalize: normalize, features: features, classify: classify};
+})();
+/* ===== ENGINE-END ===== */
+
+(function () {
+  'use strict';
+  var msg = document.getElementById('msg');
+  var go = document.getElementById('go');
+  var clr = document.getElementById('clear');
+  var out = document.getElementById('out');
+  var chip = document.getElementById('chip');
+  var box = document.getElementById('replies');
+  var err = document.getElementById('err');
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function run() {
+    var text = msg.value.trim();
+    if (!text) {
+      err.classList.remove('hidden');
+      out.classList.add('hidden');
+      return;
+    }
+    err.classList.add('hidden');
+    var res = SANAD.classify(text);
+    chip.className = 'chip ' + res.label;
+    chip.textContent = res.labelAr;
+    var html = '';
+    for (var i = 0; i < res.replies.length; i++) {
+      html += '<div class="reply"><p>' + esc(res.replies[i]) + '</p>' +
+              '<button class="copy" data-i="' + i + '">انسخ</button></div>';
+    }
+    box.innerHTML = html;
+    out.classList.remove('hidden');
+    window.__lastResult = res;
+  }
+
+  function copyText(txt, btn) {
+    function done() {
+      var old = btn.textContent;
+      btn.textContent = 'اتنسخ ✓';
+      setTimeout(function () { btn.textContent = old; }, 1400);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done, fallback);
+    } else { fallback(); }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  }
+
+  box.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.copy') : null;
+    if (!b) return;
+    var i = parseInt(b.getAttribute('data-i'), 10);
+    var p = b.parentNode.querySelector('p');
+    copyText(p ? p.textContent : '', b);
+  });
+
+  go.addEventListener('click', run);
+  clr.addEventListener('click', function () {
+    msg.value = '';
+    out.classList.add('hidden');
+    err.classList.add('hidden');
+    msg.focus();
+  });
+  msg.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) run();
+  });
+})();
+</script>
+</body>
+</html>
