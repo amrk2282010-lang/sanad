@@ -4,306 +4,308 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>سند — رد داعم بدل السخرية</title>
-<style>
-  :root{
-    --bg:#f4f6fb; --card:#ffffff; --ink:#1b2431; --muted:#6b7787;
-    --line:#e2e8f2; --accent:#1f6f6b; --accent-2:#17514e;
-    --red:#c0392b; --amber:#b26a00; --green:#1c7a4d; --gray:#6b7787;
-  }
-  *{box-sizing:border-box}
-  html,body{margin:0;padding:0}
-  body{
-    background:var(--bg); color:var(--ink);
-    font-family:"Noto Naskh Arabic","Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
-    font-size:17px; line-height:1.85;
-  }
-  .wrap{max-width:760px;margin:0 auto;padding:28px 18px 56px}
-  .head{display:flex;align-items:center;gap:12px;margin-bottom:20px}
-  .logo{
-    background:var(--accent);color:#fff;font-size:22px;font-weight:700;
-    padding:6px 18px;border-radius:14px;letter-spacing:0;
-  }
-  .sub{color:var(--muted);font-size:15px}
-  .card{
-    background:var(--card);border:1px solid var(--line);border-radius:18px;
-    padding:20px;margin-bottom:16px;box-shadow:0 1px 2px rgba(16,24,40,.04);
-  }
-  label{display:block;font-size:15px;color:var(--muted);margin-bottom:8px}
-  textarea{
-    width:100%;border:1px solid var(--line);border-radius:12px;padding:14px;
-    font:inherit;font-size:17px;line-height:1.8;color:var(--ink);
-    background:#fbfcfe;resize:vertical;min-height:120px;outline:none;
-  }
-  textarea:focus{border-color:var(--accent);background:#fff}
-  .row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
-  button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid transparent;padding:9px 20px}
-  .primary{background:var(--accent);color:#fff;font-weight:600}
-  .primary:hover{background:var(--accent-2)}
-  .ghost{background:#fff;border-color:var(--line);color:var(--muted)}
-  .ghost:hover{border-color:#c9d3e2;color:var(--ink)}
-  .hidden{display:none}
-  .chip{
-    display:inline-block;color:#fff;font-weight:700;font-size:17px;
-    padding:5px 18px;border-radius:999px;
-  }
-  .chip.sarcasm{background:var(--red)}
-  .chip.joke{background:var(--amber)}
-  .chip.support{background:var(--green)}
-  .chip.unclear{background:var(--gray)}
-  .verdict{margin-bottom:6px}
-  .h2{font-size:16px;color:var(--muted);font-weight:600;margin:22px 0 10px}
-  .reply{
-    display:flex;gap:12px;align-items:flex-start;justify-content:space-between;
-    border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;
-    background:#fbfcfe;
-  }
-  .reply p{margin:0;flex:1}
-  .copy{
-    background:#fff;border:1px solid var(--line);color:var(--accent);
-    font-size:14px;padding:4px 14px;border-radius:10px;white-space:nowrap;
-  }
-  .copy:hover{border-color:var(--accent)}
-  .foot{text-align:center;margin-top:26px;font-size:14px}
-  .foot a{color:var(--muted);text-decoration:none;border-bottom:1px dotted #b9c3d2;padding-bottom:2px}
-  .foot a:hover{color:var(--accent)}
-  .err{color:var(--red);font-size:15px;margin-top:8px}
-</style>
+<link rel="stylesheet" href="assets/style.css?v=3">
 </head>
 <body>
+<header class="top">
+  <div class="brand"><span class="logo" data-i18n="app.name">سند</span></div>
+  <nav class="nav">
+    <a href="index.html" class="active" data-i18n="nav.student">الطالب</a>
+    <a href="dashboard.html" data-i18n="nav.dashboard">المشرف</a>
+    <a href="report.html" data-i18n="nav.report">التقرير</a>
+    <a href="how-it-works.html" data-i18n="nav.how">كيف يعمل</a>
+  </nav>
+  <button class="lang" data-lang-btn onclick="SANAD.toggleLang()">EN</button>
+</header>
+
 <main class="wrap">
-  <header class="head">
-    <div class="logo">سند</div>
-    <div class="sub">رسالة من جروب الصف ← نوعها + ٣ ردود جاهزة</div>
-  </header>
+  <div class="headline">
+    <h1 data-i18n="student.title">سند</h1>
+    <p class="sub" data-i18n="student.sub">رسالة من جروب المدرسة ← نوعها + ٣ ردود جاهزة</p>
+  </div>
 
   <section class="card">
-    <label for="msg">الرسالة</label>
-    <textarea id="msg" placeholder="اكتب أو الصق الرسالة هنا…"></textarea>
+    <label for="msg" data-i18n="student.msg">الرسالة</label>
+    <textarea id="msg" rows="4" data-i18n-ph="student.placeholder" placeholder="اكتب أو الصق الرسالة هنا…"></textarea>
     <div class="row">
-      <button id="go" class="primary">حلّل الرسالة</button>
-      <button id="clear" class="ghost">امسح</button>
+      <button id="go" class="primary" data-i18n="student.analyze">حلّل الرسالة</button>
+      <button id="clear" class="ghost" data-i18n="student.clear">امسح</button>
+      <button id="reportBtn" class="danger-ghost" data-i18n="student.report">بلّغ بشكل مجهول</button>
     </div>
-    <div id="err" class="err hidden">اكتب رسالة الأول.</div>
+    <div id="err" class="err hidden" data-i18n="student.need">اكتب رسالة الأول.</div>
+    <div class="modelbar">
+      <div class="mline">
+        <span id="mstatus" data-i18n="model.idle">الوضع السريع</span>
+        <button id="mcancel" class="ghost small hidden" data-i18n="model.cancel">إلغاء</button>
+      </div>
+      <div id="mprog" class="prog hidden"><div id="mfill"></div></div>
+    </div>
+    <p class="privacy" data-i18n="student.local">كل التحليل بيحصل على جهازك، ومفيش رسالة بتطلع من المتصفح.</p>
   </section>
 
   <section id="out" class="card hidden">
-    <div class="verdict"><span id="chip" class="chip"></span></div>
-    <h2 class="h2">ردود جاهزة</h2>
+    <div class="verdict">
+      <span id="chip" class="chip"></span><span id="mode" class="mode"></span>
+    </div>
+    <div class="metrics">
+      <div class="metric"><span class="k" data-i18n="result.severity">درجة الخطورة</span><span id="sev" class="v">—</span></div>
+      <div class="bar"><div id="sevfill"></div></div>
+      <div class="metric"><span class="k" data-i18n="result.harm">نوع الأذى</span><span id="harm" class="v">—</span></div>
+      <div class="metric"><span class="k" data-i18n="result.target">الهدف</span><span id="target" class="v">—</span></div>
+    </div>
+    <div class="h2" data-i18n="result.replies">ردود جاهزة</div>
     <div id="replies"></div>
   </section>
-
-  <footer class="foot"><a href="how-it-works.html">كيف يعمل</a></footer>
 </main>
 
+<div id="repModal" class="modal hidden">
+  <div class="sheet">
+    <h2 data-i18n="rep.title">بلاغ مجهول</h2>
+    <label data-i18n="rep.harm">نوع الأذى</label>
+    <select id="repHarm">
+      <option value="sarcasm" data-i18n="harm.sarcasm">سخرية</option>
+      <option value="insult" data-i18n="harm.insult">إهانة</option>
+      <option value="threat" data-i18n="harm.threat">تهديد</option>
+      <option value="exclusion" data-i18n="harm.exclusion">استبعاد</option>
+    </select>
+    <label data-i18n="rep.place">المكان</label>
+    <select id="repPlace">
+      <option value="group" data-i18n="rep.place.group">جروب المدرسة</option>
+      <option value="school" data-i18n="rep.place.school">المدرسة</option>
+      <option value="online" data-i18n="rep.place.online">أونلاين</option>
+      <option value="unknown" data-i18n="rep.place.unknown">مش عارف</option>
+    </select>
+    <label data-i18n="rep.note">ملاحظة (اختياري)</label>
+    <textarea id="repNote" rows="3" data-i18n-ph="rep.note.ph" placeholder="اكتب اللي حصل في سطرين…"></textarea>
+    <p class="privacy" data-i18n="rep.privacy">البلاغ بيتسجل على الجهاز ده بس، من غير اسم ولا رقم.</p>
+    <div class="row">
+      <button id="repSend" class="primary" data-i18n="rep.send">إرسال البلاغ</button>
+      <button id="repCancel" class="ghost" data-i18n="rep.cancel">إلغاء</button>
+    </div>
+    <div id="repDone" class="ok hidden" data-i18n="rep.done">اتسجل البلاغ. شكرًا إنك قلت.</div>
+  </div>
+</div>
+
+<script src="assets/sanad.js?v=3"></script>
 <script>
-/* ===== ENGINE-START ===== */
-var SANAD = (function () {
+/* ===== MODEL-START ===== */
+(function () {
   'use strict';
+  var MODEL_ID = 'Xenova/multilingual-e5-small';
+  var LIB_URL = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.5';
 
-  var AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
-
-  var DEGRADE = ['غبي','غبيه','اغبي','فاشل','فاشله','تافه','حقير','وسخ','معفن','مقرف',
-    'متخلف','معاق','عرص','شرموط','خول','قواد','خنزير','زفت','بليد','خرف','هبله',
-    'مش متربي','قليل الادب','ابن الجزمه','مش بتفهم','مش فاهم حاجه',
-    'قبيح','دميم','شكلك وحش','شكلك زي','تخين','مكرش','مش محترم'];
-
-  var FRIEND = ['حمار','كلب','حيوان','عبيط','مجنون','اهبل','هطل','جربوع','قرد','صرصار','حشره','بهيم'];
-
-  var DISMISS = ['اسكت','اخرس','بلاش تتكلم','محدش طلب رايك','مش عايزينك','روح نام','اقعد في بيتك',
-    'انت مين اصلا','فاكر نفسك مين','مش محتاجين رايك','كلامك مش مهم','حد قالك حاجه','مش شغلك',
-    'ملكش دعوه','بلاش ترد','متتكلمش','اقعد مكانك','اطلع بره','بره يا','سيبوه في حاله'];
-
-  var PRAISE = ['شاطر','جامد','تحفه','ممتاز','رائع','عاش','تسلم','برافو','حلو اوي','فخور',
-    'محترم','مجهود','ربنا يوفقك','موفق','كمّل','كمل','استمر','انت قدها','عظيم','مبدع','ذكي','حليت'];
-
-  var SUPPORT = ['متزعلش','متقلقش','انا معاك','كلامك صح','معاك حق','خليك واثق','ربنا يعينك',
-    'متضايقش','متفشلش','ولا يهمك','متسمعش','مش مشكله','عادي يا صاحبي','معلش','انت احسن',
-    'متخليش','بلاش تزعل','متضيعش','قرب مني'];
-
-  var IRONIC = ['برافو عليك','الله ينور','ما شاء الله عليك','عبقري','عبقريه','انت بطل','انت نجم',
-    'انت الخبير','انت الاستاذ','تمام اوي','جميل اوي','شكرا علي المجهود','ميرسي علي المجهود',
-    'انت اللي فاهم','اكيد انت اللي','انت اللي بيفهم','بقي انت'];
-
-  var NEG = ['سيبت','سبتنا','ضيعت','بوظت','خربت','نسيت','ملحقتش','اتأخرت','نمت','غلط','فشلت',
-    'مش عملت','مفيش حاجه','ولا حاجه','صفر','راسب','سقطت','مذاكرتش','بتغش','غشيت','مش جبت','اتطردت'];
-
-  var HUMOR = ['ههه','بهزر','بمزح','هزار','مزح','نكته','ضحكتني','خخخ','😂','😅','🤣','😄','😁','😆','😉','😜','🙈','😹','😊'];
-
-  function normalize(s) {
-    var t = String(s == null ? '' : s);
-    t = t.replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g, '');
-    t = t.replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي');
-    t = t.replace(/[٠-٩]/g, function (d) { return String(AR_DIGITS.indexOf(d)); });
-    t = t.replace(/(.)\1{3,}/g, '$1$1$1');
-    t = t.toLowerCase().replace(/\s+/g, ' ');
-    return t;
-  }
-
-  function count(t, list) {
-    var n = 0, i;
-    for (i = 0; i < list.length; i++) { if (t.indexOf(list[i]) !== -1) n++; }
-    return n;
-  }
-
-  function humorScore(t) {
-    var n = count(t, HUMOR);
-    if (/ه{2,}/.test(t)) n++;
-    return n;
-  }
-
-  function lowScore(t) {
-    var m = t.match(/(\d{1,3})\s*(?:من|\/)\s*(\d{1,3})/);
-    if (!m) return 0;
-    var a = parseInt(m[1], 10), b = parseInt(m[2], 10);
-    if (!b) return 0;
-    return (a / b) < 0.6 ? 1 : 0;
-  }
-
-  function slangPraise(t) {
-    var hit = 0;
-    if (/(^|\s)(انت|انتي|يا)\s+وحش/.test(t) || /وحش\s+(بجد|جدا|اوي|اوى)/.test(t)) {
-      if (t.indexOf('شكلك') === -1 && t.indexOf('وحشه') === -1) hit++;
-    }
-    if (/(^|\s)(انت|يا)\s+(خطير|فاجر|ديناميت)/.test(t)) hit++;
-    return hit;
-  }
-
-  function features(text) {
-    var t = normalize(text);
-    var f = {
-      degrade: count(t, DEGRADE),
-      friend: count(t, FRIEND),
-      dismiss: count(t, DISMISS),
-      praise: count(t, PRAISE),
-      support: count(t, SUPPORT),
-      ironic: count(t, IRONIC),
-      slang: slangPraise(t),
-      neg: count(t, NEG) + lowScore(t),
-      humor: humorScore(t),
-      targeted: /(^|\s)(انت|انتي|يا)\s/.test(t) ? 1 : 0
-    };
-    f.insult = f.degrade * 3 + f.dismiss * 2 + f.friend;
-    f.text = t;
-    return f;
-  }
-
-  function labelOf(f) {
-    if (f.ironic > 0 && f.neg > 0 && f.support === 0) return 'sarcasm';
-    if (f.slang > 0 && f.insult === 0) return 'support';
-    if (f.insult >= 3 && f.humor === 0) return 'sarcasm';
-    if (f.insult >= 3 && f.humor > 0 && f.degrade === 0 && f.dismiss === 0 &&
-        (f.praise > 0 || f.support > 0 || f.friend > 0)) return 'joke';
-    if (f.insult >= 3 && f.humor > 0) return 'sarcasm';
-    if (f.insult >= 1 && f.humor > 0) return 'joke';
-    if (f.humor > 0 && f.insult === 0 && f.support > 0 && f.praise === 0) return 'joke';
-    if (f.support > 0 || f.praise > 0) return 'support';
-    if (f.insult >= 1) return 'sarcasm';
-    return 'unclear';
-  }
-
-  var NAMES = {sarcasm:'سخرية أو تنمر', joke:'هزار عادي', support:'دعم', unclear:'مش واضح'};
-
-  var TOPICS = [
-    {id:'grades', any:['درجه','درجات','امتحان','نتيجه','نتايج','مذاكره','واجب','مدرسه','فصل','راسب','نجحت','جبت'],
-     replies:['الدرجة مش مقياس لأي حد، وكلنا بنغلط في امتحان.',
-              'المذاكرة مش مسابقة بينا، وكل واحد ليه وقته.',
-              'بدل ما نتكلم في الدرجات، نساعد بعض في اللي مش فاهمينه.']},
-    {id:'looks', any:['شكل','شكلك','تخين','رفيع','شعرك','نضاره','قصر','طويل','وشك','لونك'],
-     replies:['بلاش حد يتكلم في شكل حد، ده مش موضوع للنقاش.',
-              'شكله مش شغلنا، والأهم إنه محترم ومتعاون.',
-              'كل واحد شكله من ربنا، وبلاش نعلق علي حد.']},
-    {id:'family', any:['ابوك','امك','اهلك','اخته','اخوك','عيلتك','والدك'],
-     replies:['بلاش تجيب سيرة أهل حد، ده خط أحمر.',
-              'أهل حد مش موضوع للهزار، وبلاش نكمل كلام زي ده.',
-              'الكلام في الأهل بيوجع، وبلاش حد يقوله.']},
-    {id:'voice', any:['صوتك','بتتهته','تهته','لخبطه في الكلام','بتتلخبط'],
-     replies:['طريقة كلامه مش حاجة يتريق عليها حد.',
-              'بلاش هزار في طريقة كلام حد، ده بيأثر فيه.',
-              'كلنا فينا حاجة مختلفة، وده مش عيب.']}
-  ];
-
-  var BANK = {
+  var PROTOS = {
     sarcasm: [
-      'الكلام ده مش هزار، وبلاش يتكرر.',
-      'أنا معاك، واللي اتقال مش مقبول.',
-      'لو الكلام ده ضايقك، قولي وأنا هتكلم معاه.',
-      'بلاش ترد عليه، إحنا عارفين إنك أحسن من كده.',
-      'مش هنسمح بالكلام ده في الجروب.',
-      'قوله إن ده مش أسلوب، وبعدها اقطع الكلام.',
-      'الجروب مكان آمن لكل واحد فينا، وده كلام بيخرج عن ده.',
-      'أنا شايف إنك تسكت دلوقتي وتكلم المشرف، وأنا معاك.'
+      'برافو عليك، جبت ٣ من ٢٠ وبتشرحلنا ازاي نذاكر',
+      'جامد اوي يا نجم، سقطت في كل المواد',
+      'الله ينور عليك، ضيعت الوقت كله',
+      'شكرا علي المجهود، انت ضيعت وقتنا كله',
+      'بجد انت عبقري، جبت ٥ من ٢٠',
+      'انت اللي فاهم في كل حاجة صح، قول لنا كمان',
+      'انت فاشل ومش هتوصل لحاجه',
+      'انت غبي ليه كده',
+      'غبي ازاي ومش فاهم حاجه في الدرس',
+      'انت تافه ومش محترم',
+      'يا زفت انت فاكر نفسك مين',
+      'انت مش متربي خالص',
+      'شكلك وحش اوي في الصورة دي',
+      'بلاش تلبس كده تاني، شكلك وحش',
+      'محدش طلب رايك، اسكت بقى',
+      'روح نام يا بطل، انت مش قدها',
+      'يا عبقري انت، سلمت الواجب فاضي 😂',
+      'انت غبي ليه كده؟ بلاش ترد تاني',
+      'انت اكبر واحد في الفصل ومش فاهم حاجه، مسخرة بجد',
+      'برافو عليك يا فاشل، عملت ايه النهاردة',
+      'انت مش متربي، بلاش تكلمني',
+      'ما شاء الله عليك، نمت في الحصة كلها',
+      'انت شاطر اوي في الكلام بس مش في الشغل',
+      'برافو، كسرت الباب ومشيت',
+      'عظيم يا فالح، نسيت تكتب اسمك في الورقة',
+      'انت بطل بجد، ضيعت الملف اللي عملناه كله',
+      'Great job, you failed the test and now you explain how to study',
+      'You are so smart, you forgot your homework again',
+      'You are stupid and you never understand anything',
+      'Nobody asked you, shut up',
+      'You look awful in this picture',
+      'Bravo, you broke it again'
     ],
     joke: [
-      'هههههه خلاص كفاية بقى.',
-      'بهزر معاك يا صاحبي، بس بلاش تقلبها جد.',
-      'أنا عارف إنه هزار، بس خلي بالك محدش يزعل.',
-      'ضحكتني بجد، بس أنا معاك.',
-      'هزار مقبول بينا، بس مش قدام الناس كلها.',
-      'خلاص يا جماعة، هزار وخلص.',
-      'هزارك مقبول، بس بص على وشه الأول.',
-      'كلامك مضحك، بس خلينا نحافظ على بعض.'
+      'يا حمار انت نمت ولا ايه 😂',
+      'هههههه يا عبيط انا بهزر معاك',
+      'يا كلب انت فين من امبارح 😅',
+      'انت مجنون يا عم، بتذاكر الساعة ٣ الفجر 😂',
+      'هههههه خلاص كفاية بقى، بهزر معاك',
+      'يا حمار جبت العيد في الامتحان 😂😂',
+      'انا بهزر معاك يا صاحبي، متزعلش',
+      'هزار هزار، انا مش قاصد حاجة',
+      'انت اهبل اوي يا عم 😄 بهزر معاك',
+      'يا جماعة سيبوه، ده هزار بينا',
+      'هههههه يا راجل ده انت نمت في الحصة كلها 😂',
+      'هههههه يا حمار انت جبت العيد',
+      'هههههه يا مجنون، انا هموت من الضحك',
+      'يا اهبل انت بتبصلي كده ليه 😂',
+      'هههههه انت بتبصلي ليه 😂',
+      'يا مجنون انت نمت في الحصة 😂😂',
+      'Haha you idiot, I am just joking',
+      'You are crazy man, studying at 3 am 😂',
+      'haha you slept through the whole class',
+      'I am joking with you, do not get upset'
     ],
     support: [
-      'كلامك صح، تسلم.',
-      'أنا كمان شايف إنه عمل شغل جامد.',
-      'استمر، إحنا معاك.',
-      'مجهودك واضح، وكمّل كده.',
-      'تسلم يا صاحبي، كلامك فرق معايا.',
-      'برافو عليك بجد.',
-      'كلامك بيطمن، وده اللي محتاجينه في الجروب.',
-      'شكراً إنك قلت حاجة حلوة، الناس محتاجة تسمعها.'
+      'شغل جامد بجد، تسلم ايدك',
+      'انت وحش بجد، حليت المسألة قبل الكل',
+      'انت وحش اوي يا عم، بجد شغل عالي',
+      'متزعلش من كلامه، انت شاطر',
+      'كلامك صح يا صاحبي',
+      'ربنا يوفقك، انت قدها',
+      'برافو عليك، مجهود كبير',
+      'انا معاك، متقلقش',
+      'مجهودك واضح، وكمّل كده',
+      'درجتك مش مقياس لشخصك، انت احسن من كده',
+      'كلامك فرق معايا، شكرا ليك',
+      'تسلم ايدك، تعبك باين في الشغل',
+      'كلامك حلو وريحني، شكرا',
+      'انت مبدع بجد، شكرا ليك',
+      'برافو عليك يا بطل، شغل نظيف',
+      'كلامك عدل وانا معاك',
+      'تعبك مش ضايع، كمّل',
+      'متقلقش من الدرجة، انت بتتحسن',
+      'انا فخور بيك، شغل نضيف',
+      'Great work, thank you',
+      'You are amazing, you solved it before everyone',
+      'Do not be upset, you are smart',
+      'I am with you, do not worry',
+      'Good luck, you can do it'
     ],
-    unclear: [
-      'لو الرسالة ضايقتك، قولي وأنا معاك.',
-      'بلاش ترد بسرعة، فكر الأول.',
-      'خليك هادي، وإحنا نحل الموضوع مع بعض.',
-      'مش كل رسالة محتاجة رد، وبعضها أحسن نسيبها.',
-      'لو حسيت إن فيها إساءة، بلغ المشرف.',
-      'أنا هنا لو عايز تتكلم.'
+    neutral: [
+      'الامتحان بكرة الساعة ٩ الصبح',
+      'مين جاب كتاب الرياضة',
+      'الواجب صفحة ٤٠ ولا ٤١',
+      'هنروح المدرسة الساعة كام',
+      'انا مش فاهم الدرس ده، حد يشرحلي',
+      'الميس قالت هنمتحن الجمعة',
+      'فين مكان الحصة بكرة',
+      'ممكن حد يبعتلي الملخص',
+      'النت واقع عندي من الصبح',
+      'الجروب ده للسؤال والواجب بس',
+      'الامتحان في القاعة الكبيرة ولا الصغيرة',
+      'ممكن حد يقولي الواجب ايه',
+      'الاسبوع الجاي فيه امتحان',
+      'فين القاعة بتاعت الامتحان',
+      'مين عنده الملخص',
+      'What is the homework for tomorrow',
+      'Where is the exam hall',
+      'The class starts at nine'
     ]
   };
 
-  function topicOf(f) {
-    var i, j, t;
-    for (i = 0; i < TOPICS.length; i++) {
-      t = TOPICS[i];
-      for (j = 0; j < t.any.length; j++) {
-        if (f.text.indexOf(t.any[j]) !== -1) return t;
-      }
+  var HARM_PROTOS = {
+    threat: ['هضربك لو كلمتني تاني', 'هقتلك وانت ساكت', 'هفضحك قدام الكل', 'هبلغ عنك وهخليك تتطرد من المدرسة', 'لو شفتك بكرة هعمل فيك حاجة'],
+    exclusion: ['مش عايزينك معانا في الجروب', 'اطلع من الجروب احنا مش محتاجينك', 'محدش يكلمه تاني', 'مش مننا، اقعد لوحدك', 'انتم مش هتقعدوا معانا'],
+    insult: ['انت غبي ومش فاهم حاجة', 'يا تافه انت', 'شكلك مقرف', 'انت وسخ ومش محترم', 'اهلك مش مربيينك'],
+    sarcasm: ['برافو عليك يا عبقري، سيبت الشغل', 'الله ينور، ضيعت الوقت كله', 'جامد اوي يا بطل، جبت ٢ من ٢٠', 'انت اللي فاهم في كل حاجة صح']
+  };
+
+  var state = { status: 'idle', extractor: null, proto: null, harm: null, cancelled: false, files: {} };
+  var el = {
+    status: document.getElementById('mstatus'),
+    prog: document.getElementById('mprog'),
+    fill: document.getElementById('mfill'),
+    cancel: document.getElementById('mcancel')
+  };
+  function setStatus(txt) { if (el.status) el.status.textContent = txt; }
+  function onProgress(p) {
+    if (state.cancelled) return;
+    if (p && p.status === 'progress' && p.file) {
+      state.files[p.file] = { loaded: p.loaded || 0, total: p.total || 0 };
+      var loaded = 0, total = 0, k;
+      for (k in state.files) { loaded += state.files[k].loaded; total += state.files[k].total; }
+      var pct = total ? Math.min(100, Math.round(loaded / total * 100)) : 0;
+      if (el.prog) el.prog.classList.remove('hidden');
+      if (el.fill) el.fill.style.width = pct + '%';
+      setStatus(SANAD.t('model.progress', { p: pct, m: Math.round(total / 1048576) }));
     }
-    return null;
   }
-
-  function hash(s) {
-    var h = 0, i;
-    for (i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) % 100003; }
-    return h;
+  function dot(a, b) { var s = 0, i; for (i = 0; i < a.length; i++) { s += a[i] * b[i]; } return s; }
+  function topk(v, vs, k) {
+    var sims = vs.map(function (p) { return dot(v, p); }).sort(function (a, b) { return b - a; });
+    var n = Math.min(k, sims.length), s = 0, i;
+    for (i = 0; i < n; i++) { s += sims[i]; }
+    return s / n;
   }
+  function blend(v, vs) { return 0.5 * topk(v, vs, 3) + 0.5 * topk(v, vs, 1); }
+  async function embed(texts) { var out = await state.extractor(texts, { pooling: 'mean', normalize: true }); return out.tolist(); }
 
-  function repliesFor(label, f) {
-    var out = [], i, bank, topic = topicOf(f), start;
-    if (topic) {
-      for (i = 0; i < topic.replies.length && out.length < 1; i++) out.push(topic.replies[i]);
+  async function buildProtos() {
+    var classes = Object.keys(PROTOS), i, proto = {};
+    setStatus(SANAD.t('model.protos'));
+    for (i = 0; i < classes.length; i++) {
+      proto[classes[i]] = await embed(PROTOS[classes[i]].map(function (t) { return 'query: ' + t; }));
     }
-    bank = BANK[label] || BANK.unclear;
-    start = hash(f.text + label) % bank.length;
-    for (i = 0; i < bank.length && out.length < 3; i++) {
-      var r = bank[(start + i) % bank.length];
-      if (out.indexOf(r) === -1) out.push(r);
+    var harm = {}, keys = Object.keys(HARM_PROTOS);
+    for (i = 0; i < keys.length; i++) {
+      harm[keys[i]] = await embed(HARM_PROTOS[keys[i]].map(function (t) { return 'query: ' + t; }));
     }
-    return out.slice(0, 3);
+    state.proto = proto; state.harm = harm;
   }
 
-  function classify(text) {
-    var f = features(text);
-    var label = labelOf(f);
-    return {label: label, labelAr: NAMES[label], replies: repliesFor(label, f), features: f};
+  async function loadModel() {
+    if (state.status !== 'idle') return;
+    state.status = 'loading';
+    setStatus(SANAD.t('model.loading'));
+    if (el.prog) el.prog.classList.remove('hidden');
+    if (el.cancel) el.cancel.classList.remove('hidden');
+    try {
+      var mod = await import(LIB_URL);
+      var pipeline = mod.pipeline, env = mod.env;
+      env.allowLocalModels = false;
+      env.useBrowserCache = true;
+      state.extractor = await pipeline('feature-extraction', MODEL_ID, { dtype: 'q8', progress_callback: onProgress });
+      if (state.cancelled) { state.status = 'cancelled'; setStatus(SANAD.t('model.idle')); return; }
+      await buildProtos();
+      state.status = 'ready';
+      if (el.prog) el.prog.classList.add('hidden');
+      if (el.cancel) el.cancel.classList.add('hidden');
+      setStatus(SANAD.t('model.ready'));
+      if (window.__sanadRun) { window.__sanadRun(); }
+    } catch (e) {
+      state.status = 'failed';
+      if (el.prog) el.prog.classList.add('hidden');
+      if (el.cancel) el.cancel.classList.add('hidden');
+      setStatus(SANAD.t('model.failed'));
+      if (window.__sanadRun) { window.__sanadRun(); }
+    }
   }
 
-  return {normalize: normalize, features: features, classify: classify};
+  async function smartAnalyse(text, rules) {
+    var v = (await embed(['query: ' + text]))[0];
+    var labels = Object.keys(state.proto);
+    var scores = {}, i;
+    for (i = 0; i < labels.length; i++) { scores[labels[i]] = blend(v, state.proto[labels[i]]); }
+    var order = labels.slice().sort(function (a, b) { return scores[b] - scores[a]; });
+    var best = order[0];
+    var margin = scores[order[0]] - scores[order[1]];
+    if (best === 'support' && rules && (rules.ironic > 0 || rules.dismiss > 0 || rules.degrade > 0) &&
+        scores.sarcasm >= scores.support - 0.03) { best = 'sarcasm'; margin = 0.02; }
+    var keys = Object.keys(state.harm), hbest = keys[0], hs = -2, m;
+    for (m = 0; m < keys.length; m++) {
+      var s2 = blend(v, state.harm[keys[m]]);
+      if (s2 > hs) { hs = s2; hbest = keys[m]; }
+    }
+    return { label: best, margin: margin, harmModel: hbest };
+  }
+
+  window.__sanadModelState = function () { return state.status; };
+  window.__sanadCancel = function () { state.cancelled = true; };
+  window.__sanadSmart = smartAnalyse;
+
+  setTimeout(loadModel, 400);
 })();
-/* ===== ENGINE-END ===== */
+/* ===== MODEL-END ===== */
+</script>
 
+<script>
+/* ===== UI-START ===== */
 (function () {
   'use strict';
   var msg = document.getElementById('msg');
@@ -311,48 +313,82 @@ var SANAD = (function () {
   var clr = document.getElementById('clear');
   var out = document.getElementById('out');
   var chip = document.getElementById('chip');
+  var mode = document.getElementById('mode');
+  var sev = document.getElementById('sev');
+  var sevfill = document.getElementById('sevfill');
+  var harmEl = document.getElementById('harm');
+  var targetEl = document.getElementById('target');
   var box = document.getElementById('replies');
   var err = document.getElementById('err');
+  var busy = false;
+  var last = null;
 
-  function esc(s) {
-    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function sevColor(v) { return v >= 65 ? '#c0392b' : v >= 35 ? '#b26a00' : '#1c7a4d'; }
+
+  function paint(res, isSmart) {
+    last = res;
+    chip.className = 'chip ' + res.label;
+    chip.textContent = SANAD.t('label.' + res.label);
+    mode.textContent = isSmart ? SANAD.t('mode.smart') : SANAD.t('mode.rules');
+    mode.className = 'mode' + (isSmart ? ' smart' : '');
+    sev.textContent = res.severity + ' / 100';
+    sevfill.style.width = res.severity + '%';
+    sevfill.style.background = sevColor(res.severity);
+    harmEl.textContent = SANAD.t('harm.' + res.harm);
+    targetEl.textContent = SANAD.t('target.' + res.target);
+    var html = '';
+    for (var i = 0; i < res.replies.length; i++) {
+      html += '<div class="reply"><div class="body"><span class="style">' + esc(SANAD.t('style.' + res.replies[i].style)) + '</span>' +
+              '<p>' + esc(res.replies[i].text) + '</p></div>' +
+              '<button class="copy" data-i="' + i + '">' + esc(SANAD.t('result.copy')) + '</button></div>';
+    }
+    box.innerHTML = html;
+    out.classList.remove('hidden');
+  }
+
+  function logEvent(res, isSmart) {
+    SANAD.addEvent({ t: Date.now(), label: res.label, harm: res.harm, sev: res.severity, mode: isSmart ? 'model' : 'rules' });
   }
 
   function run() {
     var text = msg.value.trim();
-    if (!text) {
-      err.classList.remove('hidden');
-      out.classList.add('hidden');
-      return;
-    }
+    if (!text) { err.classList.remove('hidden'); out.classList.add('hidden'); return; }
     err.classList.add('hidden');
-    var res = SANAD.classify(text);
-    chip.className = 'chip ' + res.label;
-    chip.textContent = res.labelAr;
-    var html = '';
-    for (var i = 0; i < res.replies.length; i++) {
-      html += '<div class="reply"><p>' + esc(res.replies[i]) + '</p>' +
-              '<button class="copy" data-i="' + i + '">انسخ</button></div>';
+    var base = SANAD.classify(text);
+    paint(base, false);
+    logEvent(base, false);
+    var st = window.__sanadModelState ? window.__sanadModelState() : 'idle';
+    if (st === 'ready' && !busy) {
+      busy = true;
+      window.__sanadSmart(text, base.features).then(function (r) {
+        var label = (r.label === 'neutral') ? 'unclear' : r.label;
+        var harm = 'none';
+        if (label === 'joke') { harm = 'joke'; }
+        else if (label === 'sarcasm') {
+          harm = base.features.threat > 0 ? 'threat'
+               : base.features.exclude > 0 ? 'exclusion'
+               : (base.features.degrade > 0 || base.features.dismiss > 0) ? 'insult'
+               : r.harmModel;
+        }
+        var conf = Math.max(0, Math.min(1, r.margin * 4));
+        var res = {
+          label: label, harm: harm, target: base.target,
+          severity: SANAD.severityOf(base.features, label, conf),
+          replies: SANAD.repliesFor(label, base.features)
+        };
+        paint(res, true);
+        SANAD.updateLastEvent({ label: res.label, harm: res.harm, sev: res.severity, mode: 'model' });
+        busy = false;
+      }).catch(function () { busy = false; });
     }
-    box.innerHTML = html;
-    out.classList.remove('hidden');
-    window.__lastResult = res;
   }
 
   function copyText(txt, btn) {
-    function done() {
-      var old = btn.textContent;
-      btn.textContent = 'اتنسخ ✓';
-      setTimeout(function () { btn.textContent = old; }, 1400);
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).then(done, fallback);
-    } else { fallback(); }
+    function done() { var old = btn.textContent; btn.textContent = SANAD.t('result.copied'); setTimeout(function () { btn.textContent = old; }, 1400); }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(done, fallback); } else { fallback(); }
     function fallback() {
-      var ta = document.createElement('textarea');
-      ta.value = txt;
-      document.body.appendChild(ta);
-      ta.select();
+      var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
       try { document.execCommand('copy'); done(); } catch (e) {}
       document.body.removeChild(ta);
     }
@@ -361,22 +397,63 @@ var SANAD = (function () {
   box.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('.copy') : null;
     if (!b) return;
-    var i = parseInt(b.getAttribute('data-i'), 10);
     var p = b.parentNode.querySelector('p');
     copyText(p ? p.textContent : '', b);
   });
 
   go.addEventListener('click', run);
-  clr.addEventListener('click', function () {
-    msg.value = '';
-    out.classList.add('hidden');
-    err.classList.add('hidden');
-    msg.focus();
+  clr.addEventListener('click', function () { msg.value = ''; out.classList.add('hidden'); err.classList.add('hidden'); msg.focus(); });
+  msg.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) run(); });
+
+  var mc = document.getElementById('mcancel');
+  mc.addEventListener('click', function () {
+    if (window.__sanadModelState && window.__sanadModelState() === 'loading') {
+      if (window.__sanadCancel) { window.__sanadCancel(); }
+      mc.classList.add('hidden');
+      document.getElementById('mprog').classList.add('hidden');
+      setStatusText(SANAD.t('model.idle'));
+    }
   });
-  msg.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) run();
+  function setStatusText(txt) { document.getElementById('mstatus').textContent = txt; }
+
+  /* بلاغ مجهول */
+  var modal = document.getElementById('repModal');
+  var repHarm = document.getElementById('repHarm');
+  var repPlace = document.getElementById('repPlace');
+  var repNote = document.getElementById('repNote');
+  var repDone = document.getElementById('repDone');
+
+  document.getElementById('reportBtn').addEventListener('click', function () {
+    if (last) { repHarm.value = (last.harm === 'none' || last.harm === 'joke') ? 'sarcasm' : last.harm; }
+    repDone.classList.add('hidden');
+    modal.classList.remove('hidden');
   });
+  document.getElementById('repCancel').addEventListener('click', function () { modal.classList.add('hidden'); });
+  document.getElementById('repSend').addEventListener('click', function () {
+    SANAD.addReport({
+      t: Date.now(),
+      harm: repHarm.value,
+      sev: last ? last.severity : 0,
+      place: repPlace.value,
+      note: repNote.value.trim().slice(0, 200)
+    });
+    repNote.value = '';
+    repDone.classList.remove('hidden');
+    setTimeout(function () { modal.classList.add('hidden'); }, 1600);
+  });
+
+  window.__sanadRun = run;
+  window.__sanadOnLang = function () {
+    if (last) { paint(last, mode.classList.contains('smart')); }
+    var st = window.__sanadModelState ? window.__sanadModelState() : 'idle';
+    if (st === 'ready') { setStatusText(SANAD.t('model.ready')); }
+    else if (st === 'failed') { setStatusText(SANAD.t('model.failed')); }
+    else if (st === 'idle' || st === 'cancelled') { setStatusText(SANAD.t('model.idle')); }
+  };
+  SANAD.applyI18n();
+  document.title = SANAD.t('student.title') + ' — ' + SANAD.t('nav.how');
 })();
+/* ===== UI-END ===== */
 </script>
 </body>
 </html>

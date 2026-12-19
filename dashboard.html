@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سند — لوحة المشرف</title>
+<link rel="stylesheet" href="assets/style.css?v=3">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo" data-i18n="app.name">سند</span></div>
+  <nav class="nav">
+    <a href="index.html" data-i18n="nav.student">الطالب</a>
+    <a href="dashboard.html" class="active" data-i18n="nav.dashboard">المشرف</a>
+    <a href="report.html" data-i18n="nav.report">التقرير</a>
+    <a href="how-it-works.html" data-i18n="nav.how">كيف يعمل</a>
+  </nav>
+  <button class="lang" data-lang-btn onclick="SANAD.toggleLang()">EN</button>
+</header>
+
+<main class="wrap">
+  <div class="headline">
+    <h1 data-i18n="dash.title">لوحة المشرف</h1>
+    <p class="sub" data-i18n="dash.sub">ملخص اللي اتفحص على الأجهزة اللي فتحت الأداة</p>
+  </div>
+
+  <div class="toolbar no-print">
+    <button id="refresh" class="ghost" data-i18n="dash.refresh">تحديث</button>
+    <a class="primary btn-link" href="report.html" data-i18n="dash.export">تقرير أسبوعي</a>
+    <button id="clear" class="danger-ghost" data-i18n="dash.clear">مسح البيانات</button>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="n" id="kScanned">0</div><div class="l" data-i18n="dash.kpi.scanned">رسائل اتفحصت</div></div>
+    <div class="kpi"><div class="n" id="kRate">0%</div><div class="l" data-i18n="dash.kpi.rate">نسبة السخرية</div></div>
+    <div class="kpi"><div class="n" id="kReports">0</div><div class="l" data-i18n="dash.kpi.reports">بلاغات مجهولة</div></div>
+    <div class="kpi"><div class="n" id="kMax">0</div><div class="l" data-i18n="dash.kpi.max">أعلى درجة خطورة</div></div>
+  </div>
+
+  <section class="card">
+    <div class="h2" data-i18n="dash.days">أكتر الأيام</div>
+    <div id="daysChart" class="chart"></div>
+  </section>
+
+  <section class="card">
+    <div class="h2" data-i18n="dash.times">أكتر الأوقات</div>
+    <div id="timesChart" class="chart"></div>
+  </section>
+
+  <section class="card">
+    <div class="h2" data-i18n="dash.harm">توزيع نوع الأذى</div>
+    <div id="harmChart" class="chart"></div>
+  </section>
+
+  <section class="card">
+    <div class="h2" data-i18n="dash.reports">البلاغات المجهولة</div>
+    <div id="repList"></div>
+    <p class="privacy" data-i18n="dash.privacy">كل البيانات محفوظة على الجهاز ده بس. مفيش سيرفر ومفيش حساب، ومتن الرسائل مش محفوظ.</p>
+  </section>
+</main>
+
+<script src="assets/sanad.js?v=3"></script>
+<script>
+(function () {
+  'use strict';
+  var DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+
+  function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
+
+  function row(label, value, max, color) {
+    var w = max ? Math.max(2, Math.round(value / max * 100)) : 0;
+    return '<div class="crow"><span>' + label + '</span><span class="track"><span class="fill" style="width:' + w + '%;background:' + (color || 'var(--accent)') + '"></span></span><span class="val">' + value + '</span></div>';
+  }
+
+  function render() {
+    var ev = SANAD.getEvents();
+    var reps = SANAD.getReports();
+    var sarcasm = ev.filter(function (e) { return e.label === 'sarcasm'; }).length;
+    var maxSev = ev.reduce(function (m, e) { return Math.max(m, e.sev || 0); }, 0);
+
+    document.getElementById('kScanned').textContent = ev.length;
+    document.getElementById('kRate').textContent = pct(sarcasm, ev.length) + '%';
+    document.getElementById('kReports').textContent = reps.length;
+    document.getElementById('kMax').textContent = maxSev;
+
+    // الأيام
+    var dayCount = {}, i;
+    for (i = 0; i < DAYS.length; i++) { dayCount[DAYS[i]] = 0; }
+    ev.forEach(function (e) { var k = SANAD.dayKey(new Date(e.t)); if (dayCount[k] != null) dayCount[k]++; });
+    var maxDay = Math.max.apply(null, DAYS.map(function (d) { return dayCount[d]; }).concat([0]));
+    var dh = '';
+    for (i = 0; i < DAYS.length; i++) { dh += row(SANAD.dayName(DAYS[i]), dayCount[DAYS[i]], maxDay); }
+    document.getElementById('daysChart').innerHTML = ev.length ? dh : '<div class="empty" data-i18n="dash.empty">' + SANAD.t('dash.empty') + '</div>';
+
+    // الأوقات
+    var buckets = [0, 0, 0, 0];
+    ev.forEach(function (e) {
+      var h = new Date(e.t).getHours();
+      var b = h < 6 ? 0 : h < 12 ? 1 : h < 18 ? 2 : 3;
+      buckets[b]++;
+    });
+    var maxB = Math.max.apply(null, buckets.concat([0]));
+    var th = '';
+    for (i = 0; i < 4; i++) { th += row(SANAD.t('time.' + i), buckets[i], maxB); }
+    document.getElementById('timesChart').innerHTML = ev.length ? th : '<div class="empty">' + SANAD.t('dash.empty') + '</div>';
+
+    // نوع الأذى
+    var harms = ['sarcasm', 'insult', 'threat', 'exclusion', 'joke', 'none'];
+    var colors = { sarcasm: '#c0392b', insult: '#b26a00', threat: '#8e1b0f', exclusion: '#6a4fa3', joke: '#b7791f', none: '#1c7a4d' };
+    var hc = {}, maxH = 0;
+    harms.forEach(function (h) { hc[h] = 0; });
+    ev.forEach(function (e) { if (hc[e.harm] != null) { hc[e.harm]++; if (hc[e.harm] > maxH) maxH = hc[e.harm]; } });
+    var hh = '';
+    harms.forEach(function (h) { hh += row(SANAD.t('harm.' + h), hc[h], maxH, colors[h]); });
+    document.getElementById('harmChart').innerHTML = ev.length ? hh : '<div class="empty">' + SANAD.t('dash.empty') + '</div>';
+
+    // البلاغات
+    var list = document.getElementById('repList');
+    if (!reps.length) {
+      list.innerHTML = '<div class="empty">' + SANAD.t('dash.emptyReports') + '</div>';
+    } else {
+      var sorted = reps.slice().sort(function (a, b) { return b.t - a.t; }).slice(0, 20);
+      list.innerHTML = sorted.map(function (r) {
+        var note = r.note ? '<div>' + r.note.replace(/</g, '&lt;') + '</div>' : '';
+        return '<div class="rep-item"><strong>' + SANAD.t('harm.' + r.harm) + '</strong> · ' +
+               SANAD.t('rep.place.' + r.place) + ' · ' + r.sev + '/100' +
+               '<div class="meta">' + SANAD.fmtDateTime(r.t) + '</div>' + note + '</div>';
+      }).join('');
+    }
+  }
+
+  document.getElementById('refresh').addEventListener('click', render);
+  document.getElementById('clear').addEventListener('click', function () {
+    if (window.confirm(SANAD.t('dash.confirmClear'))) { SANAD.clearAll(); render(); }
+  });
+
+  window.__sanadOnLang = function () { render(); };
+  SANAD.applyI18n();
+  render();
+})();
+</script>
+</body>
+</html>

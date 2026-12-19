@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سند — التقرير الأسبوعي</title>
+<link rel="stylesheet" href="assets/style.css?v=3">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo" data-i18n="app.name">سند</span></div>
+  <nav class="nav">
+    <a href="index.html" data-i18n="nav.student">الطالب</a>
+    <a href="dashboard.html" data-i18n="nav.dashboard">المشرف</a>
+    <a href="report.html" class="active" data-i18n="nav.report">التقرير</a>
+    <a href="how-it-works.html" data-i18n="nav.how">كيف يعمل</a>
+  </nav>
+  <button class="lang" data-lang-btn onclick="SANAD.toggleLang()">EN</button>
+</header>
+
+<main class="wrap">
+  <div class="toolbar no-print">
+    <button id="print" class="primary" data-i18n="rep2.print">طباعة / حفظ PDF</button>
+    <button id="png" class="ghost" data-i18n="rep2.png">حفظ كصورة</button>
+    <a class="ghost btn-link-ghost" href="dashboard.html" data-i18n="rep2.back">رجوع</a>
+  </div>
+
+  <div class="report-sheet" id="sheet">
+    <div class="report-head">
+      <h1 data-i18n="rep2.title">تقرير أسبوعي</h1>
+      <div class="range"><span data-i18n="rep2.range">الفترة</span>: <span id="range">—</span></div>
+    </div>
+
+    <div class="rgrid">
+      <div class="rbox"><div class="n" id="rScanned">0</div><div class="l" data-i18n="dash.kpi.scanned">رسائل اتفحصت</div></div>
+      <div class="rbox"><div class="n" id="rRate">0%</div><div class="l" data-i18n="dash.kpi.rate">نسبة السخرية</div></div>
+      <div class="rbox"><div class="n" id="rReports">0</div><div class="l" data-i18n="dash.kpi.reports">بلاغات مجهولة</div></div>
+      <div class="rbox"><div class="n" id="rMax">0</div><div class="l" data-i18n="dash.kpi.max">أعلى درجة خطورة</div></div>
+    </div>
+
+    <div class="h2" data-i18n="dash.days">أكتر الأيام</div>
+    <div id="daysChart" class="chart"></div>
+
+    <div class="h2" data-i18n="dash.times">أكتر الأوقات</div>
+    <div id="timesChart" class="chart"></div>
+
+    <div class="h2" data-i18n="dash.harm">توزيع نوع الأذى</div>
+    <div id="harmChart" class="chart"></div>
+
+    <div class="h2" data-i18n="rep2.reports">البلاغات</div>
+    <div id="repList"></div>
+
+    <p class="privacy" data-i18n="rep2.note">كل التحليل اتعمل على جهاز الطالب. مفيش رسالة اتسجلت أو اتبعتت.</p>
+  </div>
+</main>
+
+<script src="assets/sanad.js?v=3"></script>
+<script>
+(function () {
+  'use strict';
+  var DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+  var data = null;
+
+  function row(label, value, max, color) {
+    var w = max ? Math.max(2, Math.round(value / max * 100)) : 0;
+    return '<div class="crow"><span>' + label + '</span><span class="track"><span class="fill" style="width:' + w + '%;background:' + (color || 'var(--accent)') + '"></span></span><span class="val">' + value + '</span></div>';
+  }
+
+  function collect() {
+    var since = Date.now() - 7 * 24 * 3600 * 1000;
+    var ev = SANAD.getEvents().filter(function (e) { return e.t >= since; });
+    var reps = SANAD.getReports().filter(function (r) { return r.t >= since; });
+    var sarcasm = ev.filter(function (e) { return e.label === 'sarcasm'; }).length;
+    var dayCount = {}, i;
+    for (i = 0; i < DAYS.length; i++) { dayCount[DAYS[i]] = 0; }
+    ev.forEach(function (e) { var k = SANAD.dayKey(new Date(e.t)); if (dayCount[k] != null) dayCount[k]++; });
+    var buckets = [0, 0, 0, 0];
+    ev.forEach(function (e) {
+      var h = new Date(e.t).getHours();
+      buckets[h < 6 ? 0 : h < 12 ? 1 : h < 18 ? 2 : 3]++;
+    });
+    var harms = ['sarcasm', 'insult', 'threat', 'exclusion', 'joke', 'none'];
+    var hc = {};
+    harms.forEach(function (h) { hc[h] = 0; });
+    ev.forEach(function (e) { if (hc[e.harm] != null) { hc[e.harm]++; } });
+    return {
+      from: since, to: Date.now(), scanned: ev.length,
+      rate: ev.length ? Math.round(sarcasm / ev.length * 100) : 0,
+      reports: reps.length,
+      maxSev: ev.reduce(function (m, e) { return Math.max(m, e.sev || 0); }, 0),
+      dayCount: dayCount, buckets: buckets, harms: hc, repList: reps.slice().sort(function (a, b) { return b.t - a.t; })
+    };
+  }
+
+  function render() {
+    var d = collect();
+    data = d;
+    document.getElementById('range').textContent = SANAD.fmtDate(d.from) + ' — ' + SANAD.fmtDate(d.to);
+    document.getElementById('rScanned').textContent = d.scanned;
+    document.getElementById('rRate').textContent = d.rate + '%';
+    document.getElementById('rReports').textContent = d.reports;
+    document.getElementById('rMax').textContent = d.maxSev;
+
+    var maxDay = Math.max.apply(null, DAYS.map(function (k) { return d.dayCount[k]; }).concat([0]));
+    document.getElementById('daysChart').innerHTML = DAYS.map(function (k) { return row(SANAD.dayName(k), d.dayCount[k], maxDay); }).join('');
+
+    var maxB = Math.max.apply(null, d.buckets.concat([0]));
+    var th = '';
+    for (var i = 0; i < 4; i++) { th += row(SANAD.t('time.' + i), d.buckets[i], maxB); }
+    document.getElementById('timesChart').innerHTML = th;
+
+    var colors = { sarcasm: '#c0392b', insult: '#b26a00', threat: '#8e1b0f', exclusion: '#6a4fa3', joke: '#b7791f', none: '#1c7a4d' };
+    var maxH = Math.max.apply(null, Object.keys(d.harms).map(function (h) { return d.harms[h]; }).concat([0]));
+    document.getElementById('harmChart').innerHTML = Object.keys(d.harms).map(function (h) {
+      return row(SANAD.t('harm.' + h), d.harms[h], maxH, colors[h]);
+    }).join('');
+
+    var list = document.getElementById('repList');
+    if (!d.repList.length) {
+      list.innerHTML = '<div class="empty">' + SANAD.t('dash.emptyReports') + '</div>';
+    } else {
+      list.innerHTML = d.repList.slice(0, 10).map(function (r) {
+        var note = r.note ? '<div>' + r.note.replace(/</g, '&lt;') + '</div>' : '';
+        return '<div class="rep-item"><strong>' + SANAD.t('harm.' + r.harm) + '</strong> · ' + SANAD.t('rep.place.' + r.place) + ' · ' + r.sev + '/100' +
+               '<div class="meta">' + SANAD.fmtDateTime(r.t) + '</div>' + note + '</div>';
+      }).join('');
+    }
+  }
+
+  /* ---------- صورة PNG ---------- */
+  function drawPNG() {
+    var d = data || collect();
+    var W = 1000, pad = 56, y = 0;
+    var rtl = SANAD.lang() === 'ar';
+    var cv = document.createElement('canvas');
+    var ctx = cv.getContext('2d');
+    var H = 1500;
+    cv.width = W * 2; cv.height = H * 2;
+    ctx.scale(2, 2);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+    ctx.direction = rtl ? 'rtl' : 'ltr';
+    var X = rtl ? W - pad : pad;
+    ctx.textAlign = rtl ? 'right' : 'left';
+
+    function font(size, weight) { ctx.font = (weight || '400') + ' ' + size + 'px "Noto Naskh Arabic", Tahoma, Arial, sans-serif'; }
+    function text(s, x, yy, size, color, weight) { font(size, weight); ctx.fillStyle = color || '#1b2431'; ctx.fillText(s, x, yy); }
+    function bar(label, value, max, yy, color) {
+      var trackW = W - pad * 2 - 260;
+      text(label, X, yy + 12, 15, '#6b7787');
+      var bx = rtl ? W - pad - 200 - trackW : pad + 200;
+      ctx.fillStyle = '#eaeff7';
+      ctx.fillRect(bx, yy, trackW, 10);
+      var w = max ? Math.max(3, Math.round(value / max * trackW)) : 0;
+      ctx.fillStyle = color || '#1f6f6b';
+      if (rtl) { ctx.fillRect(bx + trackW - w, yy, w, 10); } else { ctx.fillRect(bx, yy, w, 10); }
+      text(String(value), rtl ? pad + 30 : W - pad - 30, yy + 12, 15, '#1b2431', '700');
+    }
+
+    text(SANAD.t('app.name') + ' — ' + SANAD.t('rep2.title'), X, 64, 30, '#1f6f6b', '700');
+    text(SANAD.t('rep2.range') + ': ' + SANAD.fmtDate(d.from) + ' — ' + SANAD.fmtDate(d.to), X, 96, 16, '#6b7787');
+    ctx.fillStyle = '#1f6f6b'; ctx.fillRect(pad, 116, W - pad * 2, 2);
+
+    var boxes = [
+      [SANAD.t('dash.kpi.scanned'), d.scanned],
+      [SANAD.t('dash.kpi.rate'), d.rate + '%'],
+      [SANAD.t('dash.kpi.reports'), d.reports],
+      [SANAD.t('dash.kpi.max'), d.maxSev]
+    ];
+    var bw = (W - pad * 2 - 36) / 4;
+    for (var i = 0; i < 4; i++) {
+      var bx2 = rtl ? W - pad - bw - i * (bw + 12) : pad + i * (bw + 12);
+      ctx.strokeStyle = '#e2e8f2'; ctx.lineWidth = 1;
+      ctx.strokeRect(bx2, 140, bw, 84);
+      ctx.textAlign = rtl ? 'right' : 'left';
+      text(String(boxes[i][1]), rtl ? bx2 + bw - 14 : bx2 + 14, 184, 28, '#1b2431', '700');
+      text(boxes[i][0], rtl ? bx2 + bw - 14 : bx2 + 14, 210, 14, '#6b7787');
+    }
+    ctx.textAlign = rtl ? 'right' : 'left';
+
+    y = 270;
+    text(SANAD.t('dash.days'), X, y, 18, '#1b2431', '700'); y += 24;
+    var maxDay = Math.max.apply(null, DAYS.map(function (k) { return d.dayCount[k]; }).concat([0]));
+    DAYS.forEach(function (k) { bar(SANAD.dayName(k), d.dayCount[k], maxDay, y); y += 26; });
+
+    y += 18; text(SANAD.t('dash.times'), X, y, 18, '#1b2431', '700'); y += 24;
+    var maxB = Math.max.apply(null, d.buckets.concat([0]));
+    for (var j = 0; j < 4; j++) { bar(SANAD.t('time.' + j), d.buckets[j], maxB, y); y += 26; }
+
+    y += 18; text(SANAD.t('dash.harm'), X, y, 18, '#1b2431', '700'); y += 24;
+    var colors = { sarcasm: '#c0392b', insult: '#b26a00', threat: '#8e1b0f', exclusion: '#6a4fa3', joke: '#b7791f', none: '#1c7a4d' };
+    var maxH = Math.max.apply(null, Object.keys(d.harms).map(function (h) { return d.harms[h]; }).concat([0]));
+    Object.keys(d.harms).forEach(function (h) { bar(SANAD.t('harm.' + h), d.harms[h], maxH, y, colors[h]); y += 26; });
+
+    y += 18; text(SANAD.t('rep2.reports'), X, y, 18, '#1b2431', '700'); y += 26;
+    if (!d.repList.length) { text(SANAD.t('dash.emptyReports'), X, y, 15, '#6b7787'); y += 24; }
+    d.repList.slice(0, 6).forEach(function (r) {
+      text('• ' + SANAD.t('harm.' + r.harm) + ' — ' + SANAD.t('rep.place.' + r.place) + ' — ' + r.sev + '/100 — ' + SANAD.fmtDateTime(r.t), X, y, 15, '#1b2431');
+      y += 24;
+      if (r.note) { text(r.note, X, y, 14, '#6b7787'); y += 22; }
+    });
+
+    y += 14;
+    ctx.fillStyle = '#e2e8f2'; ctx.fillRect(pad, y, W - pad * 2, 1); y += 26;
+    text(SANAD.t('rep2.note'), X, y, 13, '#6b7787'); y += 40;
+
+    var finalH = Math.max(y, 400);
+    var out = document.createElement('canvas');
+    out.width = W * 2; out.height = finalH * 2;
+    var octx = out.getContext('2d');
+    octx.fillStyle = '#ffffff'; octx.fillRect(0, 0, out.width, out.height);
+    octx.drawImage(cv, 0, 0, W * 2, finalH * 2, 0, 0, W * 2, finalH * 2);
+    out.toBlob(function (blob) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'sanad-report-' + new Date().toISOString().slice(0, 10) + '.png';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 3000);
+    }, 'image/png');
+  }
+
+  document.getElementById('print').addEventListener('click', function () { window.print(); });
+  document.getElementById('png').addEventListener('click', drawPNG);
+  window.__sanadOnLang = function () { render(); };
+  SANAD.applyI18n();
+  render();
+})();
+</script>
+</body>
+</html>

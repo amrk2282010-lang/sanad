@@ -4,45 +4,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>سند — كيف يعمل</title>
-<style>
-  :root{--bg:#f4f6fb;--card:#fff;--ink:#1b2431;--muted:#6b7787;--line:#e2e8f2;--accent:#1f6f6b}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);
-       font-family:"Noto Naskh Arabic","Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
-       font-size:17px;line-height:1.95}
-  .wrap{max-width:720px;margin:0 auto;padding:30px 18px 60px}
-  .head{display:flex;align-items:center;gap:12px;margin-bottom:20px}
-  .logo{background:var(--accent);color:#fff;font-size:22px;font-weight:700;padding:6px 18px;border-radius:14px}
-  .sub{color:var(--muted);font-size:15px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;
-        box-shadow:0 1px 2px rgba(16,24,40,.04)}
-  h1{font-size:22px;margin:0 0 14px}
-  ul{padding-inline-start:22px;margin:0}
-  li{margin-bottom:10px}
-  .back{display:inline-block;margin-top:22px;color:var(--muted);text-decoration:none;
-        border-bottom:1px dotted #b9c3d2}
-  .back:hover{color:var(--accent)}
-</style>
+<link rel="stylesheet" href="assets/style.css?v=3">
 </head>
 <body>
-<main class="wrap">
-  <header class="head">
-    <div class="logo">سند</div>
-    <div class="sub">كيف يعمل</div>
-  </header>
+<header class="top">
+  <div class="brand"><span class="logo" data-i18n="app.name">سند</span></div>
+  <nav class="nav">
+    <a href="index.html" data-i18n="nav.student">الطالب</a>
+    <a href="dashboard.html" data-i18n="nav.dashboard">المشرف</a>
+    <a href="report.html" data-i18n="nav.report">التقرير</a>
+    <a href="how-it-works.html" class="active" data-i18n="nav.how">كيف يعمل</a>
+  </nav>
+  <button class="lang" data-lang-btn onclick="SANAD.toggleLang()">EN</button>
+</header>
 
+<main class="wrap">
+  <div class="headline">
+    <h1 data-i18n="how.title">كيف يعمل</h1>
+  </div>
   <section class="card">
-    <h1>كيف يعمل</h1>
-    <ul>
-      <li>الصفحة تقرأ الرسالة وتبحث عن إشارات محددة: كلمات إساءة، كلمات مدح، علامات هزار مثل الضحك والإيموجي، وصيغ المدح الساخر.</li>
-      <li>بعد كده توزن الإشارات مع بعضها وتطلع نتيجة واحدة: سخرية أو تنمر، هزار عادي، دعم، أو «مش واضح» لو الرسالة مفيهاش إشارة كافية.</li>
-      <li>كلمة واحدة مش كفاية للحكم. مثلاً «وحش» بتتقرا مدح لو جت في صيغة «انت وحش»، وبتتقرا إساءة لو جت في «شكلك وحش».</li>
-      <li>مع النتيجة تظهر ٣ ردود جاهزة، وكل رد جنبه زر «انسخ» عشان يتبعت زي ما هو.</li>
-      <li>كل الحساب بيحصل جوه الصفحة نفسها. مفيش إنترنت، ومفيش حساب، والرسائل مش بتتبعت لأي مكان.</li>
-      <li>الأداة مش بديل عن المشرف. لو الرسالة فيها تهديد أو إساءة متكررة، التبليغ للمشرف هو الخطوة الأولى.</li>
+    <ul class="how">
+      <li data-i18n="how.1">…</li>
+      <li data-i18n="how.2">…</li>
+      <li data-i18n="how.3">…</li>
+      <li data-i18n="how.4">…</li>
+      <li data-i18n="how.5">…</li>
+      <li data-i18n="how.6">…</li>
+      <li data-i18n="how.7">…</li>
     </ul>
-    <a class="back" href="index.html">رجوع</a>
   </section>
 </main>
+
+<style>.how{padding-inline-start:22px;margin:0}.how li{margin-bottom:12px}</style>
+<script src="assets/sanad.js?v=3"></script>
+<script>
+  window.__sanadOnLang = function () {};
+  SANAD.applyI18n();
+</script>
 </body>
 </html>
