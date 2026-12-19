@@ -8,6 +8,7 @@ var SANAD = (function () {
   var STR = {
     ar: {
       'app.name': 'سند',
+      'app.tagline': 'رد داعم بدل السخرية',
       'nav.student': 'الطالب',
       'nav.dashboard': 'المشرف',
       'nav.report': 'التقرير',
@@ -106,6 +107,7 @@ var SANAD = (function () {
     },
     en: {
       'app.name': 'Sanad',
+      'app.tagline': 'A supportive reply instead of sarcasm',
       'nav.student': 'Student',
       'nav.dashboard': 'Supervisor',
       'nav.report': 'Report',
